@@ -1,0 +1,64 @@
+---
+title: "yplot：入门与后端切换"
+format:
+  html:
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+vignette: >
+  %\VignetteIndexEntry{yplot：入门与后端切换}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+r_libs <- Sys.getenv("R_LIBS")
+if (nzchar(r_libs)) {
+  .libPaths(unique(c(strsplit(r_libs, .Platform$path.sep)[[1]], .libPaths())))
+}
+library(yplot)
+```
+
+## 1. 用管道叠加图层
+
+```{r}
+p <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+  y_point(color = "red") |>
+  y_line(color = "blue")
+
+p
+```
+
+## 2. 全局设置后端（一次设置，持续生效）
+
+```{r}
+yplot_backend("grid")
+
+p
+```
+
+## 3. 导出文件（推荐用 y_save 保障可复现）
+
+```{r}
+f_base <- tempfile(fileext = ".pdf")
+y_save(p, f_base, backend = "base", open = FALSE)
+
+f_grid <- tempfile(fileext = ".pdf")
+y_save(p, f_grid, backend = "grid", open = FALSE)
+
+f_d3 <- tempfile(fileext = ".html")
+y_save(p, f_d3, backend = "d3", open = FALSE)
+
+c(base = f_base, grid = f_grid, d3 = f_d3)
+```
+
+## 4. build 阶段：后端一致性的关键
+
+`y_build()` 会把 spec 编译成后端可消费的结构（每层已求值的 x/y、整体 ranges、labels 等），后端只负责渲染。
+
+```{r}
+built <- y_build(p)
+str(built, max.level = 2)
+```

@@ -1,0 +1,21 @@
+Package: yplot
+Title: The Y (Why) of Plotting: A Universal Grammar
+Version: 0.1.0
+Authors@R: 
+    person("User", "Name", , "user@example.com", role = c("aut", "cre"))
+Description: A grammar of graphics implementation that focuses on the "Why" of visualization, decoupling the specification of the plot from the rendering implementation. Supports multiple backends including base graphics, grid, and D3.
+Imports: 
+    rlang,
+    jsonlite
+Suggests: 
+    testthat (>= 3.0.0),
+    quarto,
+    grid
+VignetteBuilder: 
+    quarto
+Config/testthat/edition: 3
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
