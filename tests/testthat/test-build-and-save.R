@@ -109,6 +109,47 @@ test_that("y_save works with mapped colour on d3", {
   expect_true(grepl("id=\\\"legend\\\"", html))
 })
 
+test_that("print works with grid backend even without an active device", {
+  p <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+    y_point(color = "red")
+  expect_silent(print(p, backend = "grid"))
+})
+
+test_that("render_grid draws data grobs", {
+  if (!requireNamespace("grid", quietly = TRUE)) {
+    skip("grid not installed")
+  }
+
+  p <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+    y_point(color = "red") |>
+    y_line(color = "blue")
+  built <- y_build(p)
+
+  f <- tempfile(fileext = ".pdf")
+  grDevices::pdf(f)
+  on.exit(grDevices::dev.off(), add = TRUE)
+
+  g <- grid::grid.grabExpr(render_grid(built))
+
+  collect_classes <- function(x) {
+    out <- class(x)
+    kids <- list()
+    if (!is.null(x$children)) {
+      kids <- c(kids, as.list(x$children))
+    }
+    if (!is.null(x$grobs)) {
+      kids <- c(kids, as.list(x$grobs))
+    }
+    for (k in kids) {
+      out <- c(out, collect_classes(k))
+    }
+    out
+  }
+
+  classes <- unique(collect_classes(g))
+  expect_true(any(classes %in% c("points", "polyline")))
+})
+
 test_that("y_build supports stat_bin via y_histogram", {
   p <- yplot(mtcars, y_aes(x = wt)) |>
     y_histogram(bins = 10)

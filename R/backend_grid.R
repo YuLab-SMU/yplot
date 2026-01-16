@@ -14,6 +14,16 @@ render_grid <- function(plot, ...) {
   if (!inherits(plot, "yplot_built")) {
     stop("plot must be a yplot_built object")
   }
+
+  if (grDevices::dev.cur() == 1) {
+    if (interactive()) {
+      grDevices::dev.new()
+    } else {
+      tmp <- tempfile(fileext = ".pdf")
+      grDevices::pdf(tmp)
+      on.exit(grDevices::dev.off(), add = TRUE)
+    }
+  }
   
   x_range <- plot$ranges$x
   y_range <- plot$ranges$y
@@ -41,7 +51,7 @@ render_grid <- function(plot, ...) {
     grid::grid.text(xlab, y = grid::unit(-3, "lines"), gp = grid::gpar(fontsize = axis_title_size))
     grid::grid.text(ylab, x = grid::unit(-3, "lines"), rot = 90, gp = grid::gpar(fontsize = axis_title_size))
 
-    grid::pushViewport(grid::viewport(clip = if (clip) "on" else "off"))
+    grid::pushViewport(grid::viewport(xscale = x_range, yscale = y_range, clip = if (clip) "on" else "off"))
     for (layer in layers) {
       layer_df <- layer$data
       default_col <- if (!is.null(layer$params$color)) layer$params$color else "black"
@@ -59,7 +69,7 @@ render_grid <- function(plot, ...) {
         if (!is.null(alpha)) {
           gp <- grid::gpar(col = col, fill = col, alpha = alpha)
         }
-        grid::grid.points(layer_df$x, layer_df$y, gp = gp, pch = 19, size = grid::unit(size, "char"))
+        grid::grid.points(layer_df$x, layer_df$y, gp = gp, pch = 19, size = grid::unit(size, "char"), default.units = "native")
       } else if (layer$geom == "line") {
         col_idx <- which(!is.na(col))
         size_idx <- which(!is.na(size))
@@ -71,7 +81,7 @@ render_grid <- function(plot, ...) {
           line_alpha <- if (length(alpha) > 1) alpha[[if (length(alpha_idx) == 0) 1 else alpha_idx[[1]]]] else alpha
           gp <- grid::gpar(col = line_col, lwd = line_size, alpha = line_alpha)
         }
-        grid::grid.lines(layer_df$x, layer_df$y, gp = gp)
+        grid::grid.lines(layer_df$x, layer_df$y, gp = gp, default.units = "native")
       } else if (layer$geom == "bar") {
         if (is.null(layer_df$xmin) || is.null(layer_df$xmax) || is.null(layer_df$ymin) || is.null(layer_df$ymax)) {
           stop("bar geom requires xmin/xmax/ymin/ymax")
