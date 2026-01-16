@@ -35,6 +35,11 @@ p <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
   y_point(color = "red") |>
   y_line(color = "blue")
 
+# Mapped aesthetics + scale
+p2 <- yplot(mtcars, y_aes(x = wt, y = mpg, colour = factor(cyl))) |>
+  y_point() |>
+  y_scale_color_discrete()
+
 # Render using Base Graphics (The How)
 print(p, backend = "base")
 
@@ -47,6 +52,16 @@ print(p, backend = "d3")
 # Export to files
 y_save(p, "plot.pdf", backend = "base")
 y_save(p, "plot.html", backend = "d3", open = FALSE)
+
+yplot_register_backend("txt", list(
+  render = function(plot, file = NULL, open = FALSE, ...) {
+    if (is.null(file)) stop("file is required")
+    n_layers <- if (is.null(plot$layers)) 0 else length(plot$layers)
+    writeLines(paste0("layers: ", n_layers), file)
+    file
+  }
+))
+y_save(p, "plot.txt", backend = "txt", open = FALSE)
 
 # Optional: build once, render many
 built <- y_build(p)
@@ -70,6 +85,11 @@ render_d3(built, file = "plot.html", open = FALSE)
 - [x] Base Graphics Backend
 - [x] Grid Graphics Backend
 - [x] Pipe-based API (`|>`)
+- [x] Stats & position (histogram, smooth, jitter)
+- [x] Facets & coords (facet_wrap, coord_cartesian)
+- [x] Backend plugin system (register custom renderers)
 - [ ] Complete D3/Web Backend
-- [ ] Scales & Themes support
-- [ ] Statistical Transformations (`stat_*`)
+- [x] Minimal scales & guides (colour/size/alpha)
+- [x] Minimal theme (axis sizes, panel background/border)
+- [ ] Themes support
+- [x] Statistical Transformations (`stat_*`)

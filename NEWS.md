@@ -1,3 +1,35 @@
+# yplot 0.5.0
+
+## Backend Plugins
+
+*   Added `yplot_register_backend()` to allow external packages to register custom renderers.
+*   Refactored `print.yplot()` and `y_save()` to dispatch via the backend registry instead of hard-coded branching.
+
+# yplot 0.4.0
+
+## Facets & Coords & Theme
+
+*   Added `y_facet_wrap()` to build multiple panels from one plot specification.
+*   Added `y_coord_cartesian()` to override ranges and clip consistently across backends.
+*   Added minimal `y_theme()` fields and applied them in grid and D3 backends.
+
+# yplot 0.3.0
+
+## Stats & Position
+
+*   Added stat objects: `y_stat_identity()`, `y_stat_bin()`, `y_stat_smooth()`.
+*   Added position objects: `y_position_identity()`, `y_position_jitter()`.
+*   Added layers: `y_histogram()` (bin stat + bar geom) and `y_smooth()` (smooth stat).
+*   Added bar rendering support across base/grid/d3 backends.
+
+# yplot 0.2.0
+
+## Scales & Guides
+
+*   Added mapped aesthetics support for `colour`, `size`, and `alpha` in `y_build()`.
+*   Added minimal scale functions: `y_scale_color_*()`, `y_scale_colour_*()`, `y_scale_size_continuous()`, `y_scale_alpha_continuous()`.
+*   Added a discrete colour legend for the grid backend and a matching legend block for the D3 backend.
+
 # yplot 0.1.0
 
 ## Build Pipeline

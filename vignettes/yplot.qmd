@@ -24,14 +24,86 @@ library(yplot)
 ## 1. 用管道叠加图层
 
 ```{r}
-p <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
-  y_point(color = "red") |>
-  y_line(color = "blue")
+p <- yplot(mtcars, y_aes(x = wt, y = mpg, colour = factor(cyl))) |>
+  y_point() |>
+  y_line(color = "grey40") |>
+  y_scale_color_discrete()
 
 p
 ```
 
-## 2. 全局设置后端（一次设置，持续生效）
+## 2. 连续颜色与 alpha 映射
+
+```{r}
+p_cont <- yplot(mtcars, y_aes(x = wt, y = mpg, colour = hp, alpha = disp)) |>
+  y_point() |>
+  y_scale_colour_continuous() |>
+  y_scale_alpha_continuous()
+
+p_cont
+```
+
+## 3. 统计变换与位置调整
+
+```{r}
+p_hist <- yplot(mtcars, y_aes(x = wt)) |>
+  y_histogram(bins = 12, fill = "grey70")
+
+p_hist
+```
+
+```{r}
+p_smooth <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+  y_point(position = y_position_jitter(width = 0.08, height = 0.3, seed = 1), alpha = 0.6) |>
+  y_smooth(span = 0.8, color = "#1f77b4")
+
+p_smooth
+```
+
+## 4. 分面（facet wrap）
+
+```{r}
+p_facet <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+  y_point(alpha = 0.7) |>
+  y_facet_wrap(~ cyl, ncol = 2)
+
+p_facet |> yplot_backend("grid") |> print()
+```
+
+## 5. 坐标裁剪（coord cartesian）
+
+```{r}
+p_clip <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+  y_point(alpha = 0.7) |>
+  y_coord_cartesian(xlim = c(2, 5), ylim = c(10, 35))
+
+p_clip |> yplot_backend("grid") |> print()
+```
+
+```{r}
+p_noclip <- yplot(mtcars, y_aes(x = wt, y = mpg)) |>
+  y_point(alpha = 0.7) |>
+  y_coord_cartesian(xlim = c(2, 5), ylim = c(10, 35), clip = FALSE)
+
+f_noclip <- tempfile(fileext = ".html")
+y_save(p_noclip, f_noclip, backend = "d3", open = FALSE)
+```
+
+## 6. 主题（theme）
+
+```{r}
+p_theme <- p_clip |>
+  y_theme(
+    axis_text_size = 9,
+    axis_title_size = 13,
+    panel_background = "#f7f7f7",
+    panel_border = "grey50"
+  )
+
+p_theme |> yplot_backend("grid") |> print()
+```
+
+## 7. 全局设置后端（一次设置，持续生效）
 
 ```{r}
 yplot_backend("grid")
@@ -39,7 +111,7 @@ yplot_backend("grid")
 p
 ```
 
-## 3. 导出文件（推荐用 y_save 保障可复现）
+## 8. 导出文件（推荐用 y_save 保障可复现）
 
 ```{r}
 f_base <- tempfile(fileext = ".pdf")
@@ -54,7 +126,7 @@ y_save(p, f_d3, backend = "d3", open = FALSE)
 c(base = f_base, grid = f_grid, d3 = f_d3)
 ```
 
-## 4. build 阶段：后端一致性的关键
+## 9. build 阶段：后端一致性的关键
 
 `y_build()` 会把 spec 编译成后端可消费的结构（每层已求值的 x/y、整体 ranges、labels 等），后端只负责渲染。
 

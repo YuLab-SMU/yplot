@@ -1,6 +1,6 @@
 Package: yplot
 Title: The Y (Why) of Plotting: A Universal Grammar
-Version: 0.1.0
+Version: 0.5.0
 Authors@R: 
     person("User", "Name", , "user@example.com", role = c("aut", "cre"))
 Description: A grammar of graphics implementation that focuses on the "Why" of visualization, decoupling the specification of the plot from the rendering implementation. Supports multiple backends including base graphics, grid, and D3.
